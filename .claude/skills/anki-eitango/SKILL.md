@@ -60,7 +60,7 @@ The deck also holds ~11,800 notes migrated from the old SVL12000 deck (tag `SVL1
 4. **Never overwrite.** Only fill fields that are empty. Leave Meaning, ID, IPA and Audio alone. The user's own memos in Meaning stay where they are.
 5. **Update** with `update_notes` (at most 100 notes per call), then report the batch size and how many notes are left in each priority group.
 
-For thousands of notes, a small Python client that POSTs JSON-RPC to the MCP server at `http://127.0.0.1:3141/` keeps the bulk data out of the conversation.
+Use the scripts in `scripts/` (see `scripts/README.md`) so bulk data stays out of the conversation: `status.py` for remaining counts, `fetch_batch.py <query> tmp/batch.json` to list the next batch, then write `tmp/fill.json` as `{"<note id>": ["Example", "Related", "Notes"]}` and run `fill_fields.py tmp/fill.json` (it only fills empty fields). Run them from the repo root with `uv run --no-project python scripts/<name>.py`. To release enriched leeches (「リーチを100枚解除して」), run `release_leeches.py --limit 100`.
 
 ## Things that don't need handling
 
