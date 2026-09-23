@@ -6,6 +6,8 @@
   ["Example", "Related", "Notes"]      (empty string = leave that field alone), or
   {"Field": "value", ...}              (any fields).
 Non-empty fields in Anki are never overwritten; they are listed as "kept".
+Exception: if Notes only holds the user's memos (混同注意: / メモ:) and no "英英:"
+line yet, the new Notes text is appended after the memos.
 --tag adds a tag to every note in the file (e.g. leech-enriched).
 """
 import argparse
@@ -32,7 +34,10 @@ for k, v in fill.items():
     for name, value in v.items():
         if not value:
             continue
-        if current[nid].get(name, "").strip():
+        existing = current[nid].get(name, "").strip()
+        if name == "Notes" and existing and "英英:" not in existing:
+            fields[name] = existing + "<br>" + value
+        elif existing:
             kept.append((nid, name))
         else:
             fields[name] = value
