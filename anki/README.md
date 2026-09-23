@@ -6,6 +6,7 @@ Anki 側の設定のスナップショット。Anki 上で変更したら、こ�
 anki/
 ├── FSRS.md                           FSRS の運用手順（毎日の回答、毎月の最適化など）
 ├── SVL-migration.md                  SVL デッキの移行記録とリーチ補完の続き
+├── WORKLOG.md                        作業ログ（日付ごと）
 ├── decks/英単語.json                  デッキとオプションプリセット
 └── note-types/英単語-v202609/
     ├── note-type.json                 フィールド（順序・説明）とテンプレート一覧
