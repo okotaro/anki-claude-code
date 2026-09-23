@@ -32,11 +32,13 @@ Tags: none by default (add only if the user asks).
 
 2. **Assign IDs.** Today's date (from the environment) as `YYYYMMDD`. Find the highest existing number for today with `find_notes` query `"note:英単語-v202609" "ID:YYYYMMDD-*"` plus `include_first_field: true` (ID is the first field). Continue from max+1, or `0001` if none. Number words in the order the user listed them.
 
-3. **Generate audio** for each word:
-   ```powershell
-   powershell -NoProfile -File .claude/skills/anki-eitango/scripts/gen_audio.ps1 -Text "<word>" -OutDir "<scratchpad>\audio"
+3. **Generate audio** for each word (works the same on Windows and Linux):
    ```
-   It prints the mp3 path (file name = lowercased word, spaces → `_`). Then store it with `store_media_file` (`filename` = that file name, `path` = printed path). The first run may download Python via uv; that's expected. The user chose voice `en-US-AriaNeural` — keep it unless they ask otherwise.
+   uvx edge-tts --voice en-US-AriaNeural --text "<word>" --write-media <scratchpad>/audio/<file>.mp3
+   ```
+   File name: the word lowercased, spaces → `_`, apostrophes and other symbols dropped (`take for granted` → `take_for_granted.mp3`). Create the `audio` directory first if needed. Then store it with `store_media_file` (`filename` = file name, `path` = the mp3 path). The first run may download Python via uv; that's expected. The user chose voice `en-US-AriaNeural` — keep it unless they ask otherwise.
+
+   If `uvx` isn't found: on Windows a fresh shell may lack it on PATH (reload PATH from the registry, or install with `winget install --id astral-sh.uv -e --scope user`); on Linux install with `curl -LsSf https://astral.sh/uv/install.sh | sh`.
 
 4. **Add the notes** with `add_note` (or `add_notes` for several), deck `英単語`, model `英単語-v202609`, all 8 fields filled.
 
