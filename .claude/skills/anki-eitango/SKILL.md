@@ -48,3 +48,7 @@ Tags: none by default (add only if the user asks).
 
 - Audio autoplay: the user turned it off in deck options and plays audio manually on both sides, so having `{{Audio}}` on front and back is intentional. Don't suggest changing the template.
 - If audio generation fails for one word (network, etc.), still add the note with Audio empty and mention it, so the rest of the batch isn't blocked.
+
+## Settings snapshot
+
+The note type (fields, templates, CSS) and deck preset are kept in `anki/` at the repo root. If you ever change the note type or deck options in Anki (only when the user asks), update the matching files there in the same change.

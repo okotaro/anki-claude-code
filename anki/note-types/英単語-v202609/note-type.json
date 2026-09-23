@@ -1,0 +1,17 @@
+{
+  "name": "英単語-v202609",
+  "fields": [
+    { "name": "ID", "description": "管理番号（連番や追加日時など）【一度決めたら絶対に書き換えない】" },
+    { "name": "Target", "description": "英単語、または短いフレーズ" },
+    { "name": "Meaning", "description": "日本語の意味（シンプルに1〜2つ）" },
+    { "name": "Audio", "description": "発音の音声ファイル（mp3）" },
+    { "name": "IPA", "description": "発音記号" },
+    { "name": "Example", "description": "例文（ターゲット単語を太字にする）" },
+    { "name": "Related", "description": "類義語・対義語・派生語" },
+    { "name": "Notes", "description": "語源、英英辞典の定義、その他のメモ" }
+  ],
+  "templates": [
+    { "name": "カード 1", "front": "front.html", "back": "back.html" }
+  ],
+  "css": "style.css"
+}

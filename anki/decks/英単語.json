@@ -1,0 +1,14 @@
+{
+  "deck": "英単語",
+  "note_type": "英単語-v202609",
+  "preset": {
+    "name": "Default",
+    "shared_with": ["Default", "英単語"],
+    "fsrs_enabled": false,
+    "desired_retention": 0.9,
+    "max_interval": 36500,
+    "audio": {
+      "autoplay": false
+    }
+  }
+}
