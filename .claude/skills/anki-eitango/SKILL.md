@@ -55,6 +55,7 @@ The deck also holds ~11,800 notes migrated from the old SVL12000 deck (tag `SVL1
 2. **Read** Target, Meaning and the current Example / Related / Notes with `notes_info` (at most 100 IDs per call).
 3. **Write** Example / Related / Notes in the same format as for new cards (table above). Two extra rules:
    - The example must use the sense written in Meaning, even if it's not the most common one. If Meaning looks wrong or unusual (for example `primal` = 主要な), keep Meaning and add a line to Notes such as `注意: 一般には「原始の、根源的な」の意味で使う`.
+      - Many migrated notes already start Notes with the user's own memos: `混同注意: 意味→語` (words easily confused with the target) and `メモ: …` (nuance notes). These were moved out of Meaning on 2026-09-23. Keep them at the top and never rewrite them.
    - Use Notes for what makes the word hard to remember: 語法 (`rob 人 of 物`), 発音注意 (silent letters, homophones), 活用, words it's easily confused with, 注意 (other common meanings).
 4. **Never overwrite.** Only fill fields that are empty. Leave Meaning, ID, IPA and Audio alone. The user's own memos in Meaning stay where they are.
 5. **Update** with `update_notes` (at most 100 notes per call), then report the batch size and how many notes are left in each priority group.
