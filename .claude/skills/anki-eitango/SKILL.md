@@ -44,6 +44,23 @@ Tags: none by default (add only if the user asks).
 
 5. **Report** in Japanese: a compact table (ID / Target / Meaning) of what was added, plus any skipped duplicates or failures. Don't dump every field — the user will see them in Anki.
 
+## Enriching existing notes (補完モード)
+
+The deck also holds ~11,800 notes migrated from the old SVL12000 deck (tag `SVL12000`; see `anki/SVL-migration.md`). Most have ID, Target, Meaning, IPA and Audio but empty Example / Related / Notes. When the user asks to 補完 / fill in / enrich existing cards, fill those empty fields in batches.
+
+1. **Pick the batch** (default 100 notes, in this priority order, sorted by ID):
+   1. `"deck:英単語" tag:SVL12000 Example: tag:leech -is:suspended` (leeches still in review)
+   2. `"deck:英単語" tag:SVL12000 Example: -is:suspended prop:due<=7`, then `prop:due<=30`
+   3. `"deck:英単語" tag:SVL12000 Example: -is:suspended` (everything else)
+2. **Read** Target, Meaning and the current Example / Related / Notes with `notes_info` (at most 100 IDs per call).
+3. **Write** Example / Related / Notes in the same format as for new cards (table above). Two extra rules:
+   - The example must use the sense written in Meaning, even if it's not the most common one. If Meaning looks wrong or unusual (for example `primal` = 主要な), keep Meaning and add a line to Notes such as `注意: 一般には「原始の、根源的な」の意味で使う`.
+   - Use Notes for what makes the word hard to remember: 語法 (`rob 人 of 物`), 発音注意 (silent letters, homophones), 活用, words it's easily confused with, 注意 (other common meanings).
+4. **Never overwrite.** Only fill fields that are empty. Leave Meaning, ID, IPA and Audio alone. The user's own memos in Meaning stay where they are.
+5. **Update** with `update_notes` (at most 100 notes per call), then report the batch size and how many notes are left in each priority group.
+
+For thousands of notes, a small Python client that POSTs JSON-RPC to the MCP server at `http://127.0.0.1:3141/` keeps the bulk data out of the conversation.
+
 ## Things that don't need handling
 
 - Audio autoplay: the user turned it off in deck options and plays audio manually on both sides, so having `{{Audio}}` on front and back is intentional. Don't suggest changing the template.
