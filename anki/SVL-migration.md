@@ -28,7 +28,7 @@
 |---|---|---|
 | 補完済みで一時停止を解除した | 1,000 | `tag:leech-enriched -is:suspended` |
 | 補完済みでまだ一時停止中 | 1,692 | `tag:leech-enriched is:suspended` |
-| 一時停止されていないため未補完 | 580 | `tag:leech -tag:leech-enriched` |
+| 一時停止されていないリーチ（補完済み。`leech-enriched` タグは付けていない） | 580 | `tag:leech -tag:leech-enriched` |
 
 - 解除した1,000件は `leech` タグを外し、期日を当日から7日間に分散させた。
 - 一時停止中の1,692件には `leech` タグがまだ残っている。
@@ -42,7 +42,7 @@
    - `card_management` の `unsuspend` で一時停止を解除する
    - `set_due_date` で期日を `"0-6"`（当日から7日間）に分散させる
    - `tag_management` で `leech` タグを外す
-3. **（任意）残りも補完する:** 一時停止されていないリーチ580件（`tag:leech -tag:leech-enriched`）も同じように補完する。
+3. **残りの補完:** 一時停止されていないリーチ580件も補完した。残りの SVL ノートは、skill `anki-eitango` の「補完モード」の優先順（期日が近いものから）で補完を続けている。残りの件数は `"deck:英単語" tag:SVL12000 Example:` で確認できる。
 4. **FSRS を再最適化する:** 解除が進んだら、FSRS のパラメータを最適化し直す（手順は [FSRS.md](FSRS.md)）。
 
 ## まとめて編集するときのメモ
