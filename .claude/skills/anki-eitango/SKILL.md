@@ -1,0 +1,48 @@
+---
+name: anki-eitango
+description: Add English vocabulary cards to the user's Anki deck 「英単語」 using note type 英単語-v202609 — fills meaning, IPA, example, related words, notes, generates pronunciation audio with edge-tts, and assigns IDs. Use this whenever the user gives English words or phrases and wants them in Anki / 単語帳 / 英単語デッキ, e.g. 「この単語をAnkiに追加して」「〇〇をカードにして」「英単語デッキに入れて」, or just pastes a list of English words in this repo, even if they don't say "Anki" explicitly.
+---
+
+# 英単語デッキへのカード追加
+
+The user studies English vocabulary in Anki. Each word becomes one note in deck **英単語**, note type **英単語-v202609**, created through the Anki MCP tools (`mcp__anki__*`, load via ToolSearch). The user reads the output in Japanese, so write Japanese in the fields and reply in Japanese.
+
+## Fields and how to fill them
+
+The card back shows Meaning, then `[IPA]`, then Example / Related / Notes sections (each hidden when empty). Front shows Target and the audio button. Aim for the format below — it's the reference sample the user approved (`resilient`, tag `sample`).
+
+| Field | Content | Example |
+|---|---|---|
+| ID | `YYYYMMDD-NNNN` (see below). Never change an existing ID — the user relies on it as a permanent key. | `20260923-0001` |
+| Target | The word or short phrase, as the user gave it (lowercase unless it's a proper noun). | `resilient` |
+| Meaning | Simple Japanese, one or two senses separated by `、`. Choose the most common senses; the card is for quick recall, not a dictionary entry. | `回復力のある、立ち直りが早い` |
+| Audio | `[sound:<file>.mp3]` — generated, see below. | `[sound:resilient.mp3]` |
+| IPA | General American IPA **without** slashes or brackets — the template already wraps it in `[...]`, so `/.../` would render as `[/.../]`. | `rɪˈzɪliənt` |
+| Example | One natural English sentence with the target in `<b>…</b>`, then `<br>`, then a Japanese translation. | `Children are often more <b>resilient</b> than adults expect.<br>子どもは大人が思うより立ち直りが早いことが多い。` |
+| Related | Up to three lines joined with `<br>`: `類: …`, `対: …`, `派: … (品詞)`. Omit a line when nothing good exists rather than forcing one. | `類: tough, adaptable<br>対: fragile, vulnerable<br>派: resilience (n.)` |
+| Notes | `語源: …` and `英英: …` joined with `<br>`. Keep each brief. | `語源: ラテン語 resilire（跳ね返る）<br>英英: able to recover quickly after something unpleasant` |
+
+For phrases whose parts get separated in a sentence (`take X for granted`), bold each part: `<b>take</b> clean water <b>for granted</b>`.
+
+Tags: none by default (add only if the user asks).
+
+## Workflow
+
+1. **Check for duplicates.** For each word run `find_notes` with `"note:英単語-v202609" "Target:<word>"`. Anki's built-in duplicate check looks at the first field, which is ID here, so it will *not* catch repeated words — this manual check is the only guard. If a word already exists, skip it and report it at the end; don't modify the existing note.
+
+2. **Assign IDs.** Today's date (from the environment) as `YYYYMMDD`. Find the highest existing number for today with `find_notes` query `"note:英単語-v202609" "ID:YYYYMMDD-*"` plus `include_first_field: true` (ID is the first field). Continue from max+1, or `0001` if none. Number words in the order the user listed them.
+
+3. **Generate audio** for each word:
+   ```powershell
+   powershell -NoProfile -File .claude/skills/anki-eitango/scripts/gen_audio.ps1 -Text "<word>" -OutDir "<scratchpad>\audio"
+   ```
+   It prints the mp3 path (file name = lowercased word, spaces → `_`). Then store it with `store_media_file` (`filename` = that file name, `path` = printed path). The first run may download Python via uv; that's expected. The user chose voice `en-US-AriaNeural` — keep it unless they ask otherwise.
+
+4. **Add the notes** with `add_note` (or `add_notes` for several), deck `英単語`, model `英単語-v202609`, all 8 fields filled.
+
+5. **Report** in Japanese: a compact table (ID / Target / Meaning) of what was added, plus any skipped duplicates or failures. Don't dump every field — the user will see them in Anki.
+
+## Things that don't need handling
+
+- Audio autoplay: the user turned it off in deck options and plays audio manually on both sides, so having `{{Audio}}` on front and back is intentional. Don't suggest changing the template.
+- If audio generation fails for one word (network, etc.), still add the note with Audio empty and mention it, so the rest of the batch isn't blocked.
