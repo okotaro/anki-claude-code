@@ -16,6 +16,14 @@
     margin-bottom: 5px;
 }
 
+/* 表面のヒント（同じ単語の別の意味を見分ける英語フレーズ） */
+.hint {
+    font-size: 18px;
+    font-style: italic;
+    color: #7f8c8d;
+    margin-bottom: 5px;
+}
+
 /* 日本語訳 */
 .meaning {
     font-size: 24px;
@@ -60,6 +68,7 @@
 .nightMode .target { color: #ffffff; }
 .nightMode .meaning { color: #ff7675; }
 .nightMode .ipa { color: #a4b0be; }
+.nightMode .hint { color: #a4b0be; }
 .nightMode .section { border-top: 1px dashed #444444; }
 .nightMode .section-title { color: #747d8c; }
 .nightMode .content { color: #ced6e0; }

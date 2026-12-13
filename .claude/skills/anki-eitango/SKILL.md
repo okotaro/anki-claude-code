@@ -9,12 +9,13 @@ The user studies English vocabulary in Anki. Each word becomes one note in deck 
 
 ## Fields and how to fill them
 
-The card back shows Meaning, then `[IPA]`, then Example / Related / Notes sections (each hidden when empty). Front shows Target and the audio button. Aim for the format below — it's the reference sample the user approved (`resilient`, tag `sample`).
+The card back shows Meaning, then `[IPA]`, then Example / Related / Notes sections (each hidden when empty). Front shows Target, the Hint line (only when Hint is filled) and the audio button. Aim for the format below — it's the reference sample the user approved (`resilient`, tag `sample`).
 
 | Field | Content | Example |
 |---|---|---|
 | ID | `YYYYMMDD-NNNN` (see below). Never change an existing ID — the user relies on it as a permanent key. | `20260923-0001` |
 | Target | The word or short phrase, as the user gave it (lowercase unless it's a proper noun). | `resilient` |
+| Hint | Usually **empty**. Filled only when one word has several notes, one per sense (see below): a short English phrase that shows which sense this card asks for, without giving away the Japanese. | `roughly 100 people` |
 | Meaning | Simple Japanese, one or two senses separated by `、`. Choose the most common senses; the card is for quick recall, not a dictionary entry. | `回復力のある、立ち直りが早い` |
 | Audio | `[sound:<file>.mp3]` — generated, see below. | `[sound:resilient.mp3]` |
 | IPA | General American IPA **without** slashes or brackets — the template already wraps it in `[...]`, so `/.../` would render as `[/.../]`. | `rɪˈzɪliənt` |
@@ -40,7 +41,7 @@ Tags: none by default (add only if the user asks).
 
    If `uvx` isn't found: on Windows a fresh shell may lack it on PATH (reload PATH from the registry, or install with `winget install --id astral-sh.uv -e --scope user`); on Linux install with `curl -LsSf https://astral.sh/uv/install.sh | sh`.
 
-4. **Add the notes** with `add_note` (or `add_notes` for several), deck `英単語`, model `英単語-v202609`, all 8 fields filled.
+4. **Add the notes** with `add_note` (or `add_notes` for several), deck `英単語`, model `英単語-v202609`, all fields filled except Hint (leave it empty unless the word is split by sense).
 
 5. **Report** in Japanese: a compact table (ID / Target / Meaning) of what was added, plus any skipped duplicates or failures. Don't dump every field — the user will see them in Anki.
 
@@ -61,6 +62,15 @@ The deck also holds ~11,800 notes migrated from the old SVL12000 deck (tag `SVL1
 5. **Update** with `update_notes` (at most 100 notes per call), then report the batch size and how many notes are left in each priority group.
 
 Use the scripts in `scripts/` (see `scripts/README.md`) so bulk data stays out of the conversation: `status.py` for remaining counts, `fetch_batch.py <query> tmp/batch.json` to list the next batch, then write `tmp/fill.json` as `{"<note id>": ["Example", "Related", "Notes"]}` and run `fill_fields.py tmp/fill.json` (it only fills empty fields). Run them from the repo root with `uv run --no-project python scripts/<name>.py`. To release enriched leeches (「リーチを100枚解除して」), run `release_leeches.py --limit 100`.
+
+## Splitting a word by sense (Hint)
+
+When a word has two senses that are both worth learning (e.g. a card holds a real but less common sense and the common one is missing), the user prefers **one note per sense** over listing both in Meaning. Added 2026-12-13 for roughly, jealously, frustrate, arbitrary, breakup, shelve, protocol, let down.
+
+- Keep the existing note (its ID and review history) for its current sense; add a new note with a new ID for the other sense. Same Target, and reuse the existing `[sound:…]` file instead of generating audio again.
+- Fill **Hint on both notes** with a short English collocation or sentence that shows the sense (`treat someone roughly` / `roughly 100 people`). Don't put Japanese or the answer in Hint.
+- Each note's Example must match its own sense. In Notes, point to the other card: `注意: 「おおよそ」の意味は別カード`.
+- The duplicate check in step 1 will find the existing note; that's expected here.
 
 ## Things that don't need handling
 
