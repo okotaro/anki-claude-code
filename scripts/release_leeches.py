@@ -17,9 +17,10 @@ p = argparse.ArgumentParser()
 p.add_argument("--limit", type=int, default=100)
 p.add_argument("--days", default="0-6")
 p.add_argument("--dry-run", action="store_true")
+p.add_argument("--query", default=QUERY, help="Anki search for the notes to release (default: all suspended enriched)")
 a = p.parse_args()
 
-notes = sorted(notes_fields(find_all(QUERY), ["ID", "Target"]), key=lambda n: n["ID"])[:a.limit]
+notes = sorted(notes_fields(find_all(a.query), ["ID", "Target"]), key=lambda n: n["ID"])[:a.limit]
 nids = [n["id"] for n in notes]
 cids = [c for n in notes for c in n["cards"]]
 print("releasing", len(nids), "notes:", ", ".join(n["Target"] for n in notes[:10]), "..." if len(notes) > 10 else "")
@@ -27,8 +28,8 @@ if a.dry_run or not nids:
     raise SystemExit
 
 for i in range(0, len(cids), BATCH):
-    call("card_management", {"params": {"action": "unsuspend", "card_ids": cids[i:i + BATCH]}})
-    call("card_management", {"params": {"action": "set_due_date", "card_ids": cids[i:i + BATCH], "days": a.days}})
+    call("card_unsuspend", {"card_ids": cids[i:i + BATCH]})
+    call("card_set_due_date", {"card_ids": cids[i:i + BATCH], "days": a.days})
 for i in range(0, len(nids), BATCH):
-    call("tag_management", {"params": {"action": "remove_tags", "note_ids": nids[i:i + BATCH], "tags": "leech"}})
-print("done. still suspended:", count(QUERY))
+    call("tag_remove", {"note_ids": nids[i:i + BATCH], "tags": "leech"})
+print("done. still suspended:", count(a.query))
