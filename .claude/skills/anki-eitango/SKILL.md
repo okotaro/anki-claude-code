@@ -72,6 +72,10 @@ When a word has two senses that are both worth learning (e.g. a card holds a rea
 - Each note's Example must match its own sense. In Notes, point to the other card: `注意: 「おおよそ」の意味は別カード`.
 - The duplicate check in step 1 will find the existing note; that's expected here.
 
+## Words used almost only in one phrase
+
+If a word is practically never used on its own (e.g. `behalf` → `on behalf of`), the user wants to learn **the phrase**, not the bare word. Put the phrase in Target (`on behalf of …`, with `…` for the slot), Meaning as the phrase's sense with POS `[句]`, regenerate Audio for the phrase, and note other forms in Notes (`語法: on 〜's behalf も同じ意味`). Keep the ID. First done 2026-12-13 for behalf.
+
 ## Things that don't need handling
 
 - Audio autoplay: the user turned it off in deck options and plays audio manually on both sides, so having `{{Audio}}` on front and back is intentional. Don't suggest changing the template.
